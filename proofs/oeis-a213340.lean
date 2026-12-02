@@ -1,22 +1,15 @@
 import OMAStatements.S_oeis_a213340
 import Mathlib
 
-open OMA.S_oeis_a213340
-
+open OMA.S_oeis_a213340 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a213340.main := by
   intro k t
-  have hpNat : 0 < esValue k t := by
-    unfold esValue
-    omega
-  have hmNat : 0 < middleFactor k t := by
-    unfold middleFactor
-    omega
-  refine ⟨hpNat, hmNat, ?_⟩
-  have hkNat : 0 < 2 * k + 1 := by omega
-  have hp : ((esValue k t : ℚ)) ≠ 0 := by exact_mod_cast (ne_of_gt hpNat)
-  have hm : ((middleFactor k t : ℚ)) ≠ 0 := by exact_mod_cast (ne_of_gt hmNat)
-  have hk : ((2 * k + 1 : ℚ)) ≠ 0 := by exact_mod_cast (ne_of_gt hkNat)
-  field_simp [hp, hm, hk]
-  unfold esValue middleFactor
+  have h1 : (0 : ℚ) < (esValue k t : ℚ) := by unfold esValue; positivity
+  have h2 : (0 : ℚ) < (middleFactor k t : ℚ) := by unfold middleFactor; positivity
+  refine ⟨by unfold esValue; omega, by unfold middleFactor; omega, ?_⟩
+  have h3 : (0 : ℚ) < 2 * (k : ℚ) + 1 := by positivity
+  rw [div_add_div _ _ (by positivity) (by positivity), div_add_div _ _ (by positivity) (by positivity),
+    div_eq_div_iff (by positivity) (by positivity)]
+  simp only [esValue, middleFactor]
   push_cast
   ring
