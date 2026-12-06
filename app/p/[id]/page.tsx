@@ -198,7 +198,7 @@ export default async function ProblemPage({ params }: Props) {
       <div className="meta" style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
         {solution ? <span className="badge solved" title={outcomeText(outcomeOf(p?.kind, id)).explain}>{outcomeBadge(p?.kind, solution.polarity, id)} · checked by Lean here</span> : null}
         {!solution && (p ? <span className={`badge ${p.kind}`}>{KIND_LABEL[p.kind]}</span> : <span className="badge known">Step of a reduction</span>)}
-        {uni && <UniChip mark={uni.uni.mark} short={uni.uni.short} title={`Posed at ${uni.uni.name}`} />}
+        {uni && <UniChip mark={uni.uni.mark} short={uni.uni.short} title={`Posed at ${uni.uni.name}`} href={`/universities/${uni.uni.slug}`} />}
         {root && <span className="badge">{root.source}</span>}
         {p?.fields.map((f) => <span key={f} className="badge">{f}</span>)}
         {p && prizeOf(p) && <span className="badge prize" title={`Offered by ${prizeOf(p)!.by}; paid by them, not by this site`}>Prize {prizeOf(p)!.label}</span>}
