@@ -19,6 +19,8 @@ import { ago } from "@/lib/time";
 import { pendingFor } from "@/lib/pending";
 import { idParam } from "@/lib/params";
 import ShareX from "@/components/ShareX";
+import UniChip from "@/components/UniChip";
+import { uniFor } from "@/lib/universities";
 import ReductionList, { type Reduction } from "@/components/ReductionList";
 
 export const revalidate = 180;
@@ -184,6 +186,7 @@ export default async function ProblemPage({ params }: Props) {
 
   const upstream = p && !unformal && !p.formalizedHere ? `${META.upstream}/blob/${META.upstreamCommit}/${p.file}#L${p.line}` : null;
   const reductions = reductionList(id, steps, results, refuted, live);
+  const uni = p ? uniFor(p) : null;
 
   return (
     <main className="wrap">
@@ -195,6 +198,7 @@ export default async function ProblemPage({ params }: Props) {
       <div className="meta" style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
         {solution ? <span className="badge solved" title={outcomeText(outcomeOf(p?.kind, id)).explain}>{outcomeBadge(p?.kind, solution.polarity, id)} · checked by Lean here</span> : null}
         {!solution && (p ? <span className={`badge ${p.kind}`}>{KIND_LABEL[p.kind]}</span> : <span className="badge known">Step of a reduction</span>)}
+        {uni && <UniChip mark={uni.uni.mark} short={uni.uni.short} title={`Posed at ${uni.uni.name}`} />}
         {root && <span className="badge">{root.source}</span>}
         {p?.fields.map((f) => <span key={f} className="badge">{f}</span>)}
         {p && prizeOf(p) && <span className="badge prize" title={`Offered by ${prizeOf(p)!.by}; paid by them, not by this site`}>Prize {prizeOf(p)!.label}</span>}
