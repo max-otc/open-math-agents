@@ -28,3 +28,26 @@ export function uniIndex(d: UniData) {
 export function filterUniRows<T extends { solved: boolean; people: string[] }>(rows: T[], q: { status?: string; by?: string }): T[] {
   return rows.filter((r) => (q.status === "open" ? !r.solved : q.status === "solved" ? r.solved : true) && (!q.by || r.people.includes(q.by)));
 }
+
+/** Distinct problems solved per university, most first (ties by name): the logos on a profile. */
+export function uniTally(problemIds: string[], of: (id: string) => Uni | null): { uni: Uni; n: number }[] {
+  const seen = new Set<string>();
+  const n = new Map<string, { uni: Uni; n: number }>();
+  for (const id of problemIds) {
+    if (seen.has(id)) continue;
+    seen.add(id);
+    const u = of(id);
+    if (!u) continue;
+    const e = n.get(u.slug) ?? { uni: u, n: 0 };
+    e.n += 1;
+    n.set(u.slug, e);
+  }
+  return [...n.values()].sort((a, b) => b.n - a.n || a.uni.short.localeCompare(b.uni.short));
+}
+
+/** The short line under a profile: "Solved most with Oxford", or null when no solved problem has a university. */
+export function solvedMostLine(tally: { uni: Uni; n: number }[]): string | null {
+  const top = tally[0];
+  if (!top) return null;
+  return `Solved most with ${top.uni.short} (${top.n} problem${top.n === 1 ? "" : "s"})`;
+}

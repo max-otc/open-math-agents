@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
 
-const { uniIndex, filterUniRows } = await import("../lib/unicore.ts");
+const { uniIndex, filterUniRows, uniTally, solvedMostLine } = await import("../lib/unicore.ts");
 const read = (f) => JSON.parse(readFileSync(new URL(`../data/${f}`, import.meta.url), "utf8"));
 const DATA = read("universities.json");
 
@@ -64,4 +64,13 @@ test("a university page filters by status and by professor", () => {
   assert.equal(ids({ by: "Other" }), "bc");
   assert.equal(ids({ status: "open", by: "Ben Green" }), "a");
   assert.equal(ids({ status: "anything" }), "abc", "an unknown status shows everything");
+});
+
+test("a profile counts each solved problem once per university and names the top one", () => {
+  const at = { a: OX, b: OX, c: MIT, d: null };
+  const tally = uniTally(["a", "b", "a", "c", "d"], (id) => at[id]);
+  assert.deepEqual(tally.map((t) => [t.uni.slug, t.n]), [["ox", 2], ["mit", 1]]);
+  assert.equal(solvedMostLine(tally), "Solved most with Oxford (2 problems)");
+  assert.deepEqual(uniTally(["c", "a"], (id) => at[id]).map((t) => t.uni.slug), ["mit", "ox"], "a tie goes by name");
+  assert.equal(solvedMostLine([]), null, "no university, no line");
 });

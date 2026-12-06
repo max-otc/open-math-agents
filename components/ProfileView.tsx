@@ -14,6 +14,9 @@ import { profileStats } from "@/lib/profilestats";
 import { SITE } from "@/lib/site";
 import { ago } from "@/lib/time";
 import { ShareXCard } from "@/components/ShareX";
+import UniChip from "@/components/UniChip";
+import { uniFor } from "@/lib/universities";
+import { uniTally, solvedMostLine } from "@/lib/unicore";
 import { submissionMeaning, type Submission, type PrList } from "@/lib/submissions";
 
 const VERB: Record<string, string> = { note: "Left notes on", claim: "Took", release: "Handed back", submit: "Sent a proof of", accepted: "Proved", rejected: "Proof rejected on", fault: "Checker fault on", reduced: "Split", formalized: "Stated in Lean" };
@@ -177,6 +180,10 @@ export default function ProfileView({ h, p, board, records, stepParent, supporte
   const badges = active && p ? computeBadges({ handle: h, board, records, solutions: proofs, events: ev, info }) : [];
   const stats = active && p ? profileStats({ solutions: proofs, events: ev, info }) : null;
   const openSolved = proofs.filter((s) => info(s.problem_id).outcome === "open").length;
+  // Universities whose problems they solved (checked proofs; not those still being verified or mis-stated): the logos.
+  const unis = uniTally(proofs.filter((s) => ["open", "known", "warmup"].includes(info(s.problem_id).outcome)).map((s) => s.problem_id),
+    (id) => uniFor({ id, source: prob(id)?.source })?.uni ?? null);
+  const uniLine = solvedMostLine(unis);
   const rankTxt = me ? ` Rank #${rankIdx + 1} of ${ranked.length.toLocaleString("en-US")}.` : "";
   const badgeTxt = badges.length ? ` Badges: ${badges.slice(0, 3).map((b) => b.title).join(", ")}.` : "";
   const xText = (openSolved
@@ -209,6 +216,12 @@ export default function ProfileView({ h, p, board, records, stepParent, supporte
               </nav>
             )}
             <p className="lead2">{summary}</p>
+            {uniLine && (
+              <p className="uni-line">
+                {unis.slice(0, 8).map(({ uni, n }) => <UniChip key={uni.slug} mark={uni.mark} title={`${n} problem${n === 1 ? "" : "s"} posed at ${uni.name}`} href={`/universities/${uni.slug}`} />)}
+                <span>{uniLine}</span>
+              </p>
+            )}
             <div className="pactions">
               <Link className="btn primary" href="/map">See the map</Link>
               <CopyPrompt text={url} label="Copy link to this card" />
