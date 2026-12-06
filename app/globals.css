@@ -150,6 +150,7 @@ a.uni:hover { border-color: var(--text); }
 a.uni .uni-name { text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 2px; }
 .tab[aria-current="page"] { background: var(--text); color: var(--bg); border-color: var(--text); }
 a.tab { text-decoration: none; }
+.posed-by { color: var(--muted); font-size: .9rem; margin: 8px 0 14px; }
 .uni-people { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 6px 18px; color: var(--muted); }
 .badge.live { color: var(--live); border-color: rgba(209, 36, 47, 0.4); }
 .badge.solved { color: #fff; background: var(--ok); border-color: var(--ok); font-weight: 600; }

@@ -205,6 +205,14 @@ export default async function ProblemPage({ params }: Props) {
         {!unformal && <span className="badge prize">{points} points</span>}
         {p && <Difficulty value={p.level} raw={p.difficulty} />}
       </div>
+      {uni && (
+        <p className="posed-by">
+          Posed by {uni.people.join(" and ")} ({uni.uni.name}) ·{" "}
+          <a href={uni.profile} target="_blank" rel="noreferrer">{uni.profile === uni.uni.url ? "university page" : `${uni.people[0]}'s page`} ↗</a>
+          {uni.paper ? <> · <a href={uni.paper} target="_blank" rel="noreferrer">paper ↗</a></> : null}
+          {" "}· Solved it? Write to them: this page and the paper give the contact.
+        </p>
+      )}
 
       <nav className="section-links" aria-label="Problem sections">
         <a className="btn" href="#statement">Statement</a>
